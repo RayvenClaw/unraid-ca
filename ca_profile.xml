@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<CommunityApplications>
+  <!-- Who submits the templates in templates/ to Unraid's Community Apps. It describes the submitter, not the apps.
+       Community Apps reads this file from the repository root under this exact name. -->
+  <Profile>
+    Hi, I'm RayvenClaw. This is where I keep the Unraid templates for the apps I write. Questions, bug reports and ideas are welcome on each app's GitHub page.
+  </Profile>
+  <Icon>https://raw.githubusercontent.com/RayvenClaw/predatarr/main/web/public/icon-512.png</Icon>
+  <WebPage>https://github.com/RayvenClaw</WebPage>
+</CommunityApplications>
