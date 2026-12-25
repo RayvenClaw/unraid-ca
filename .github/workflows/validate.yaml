@@ -12,7 +12,11 @@ permissions:
 
 jobs:
   templates:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-26.04
+    timeout-minutes: 10
     steps:
-      - uses: actions/checkout@v4
+      # v5 and newer know SHA-256 repositories like this one; v4 cannot fetch their commits.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
       - run: python3 scripts/validate.py --online
