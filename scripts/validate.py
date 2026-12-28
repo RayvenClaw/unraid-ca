@@ -6,6 +6,8 @@
 """
 
 import sys
+import time
+import urllib.error
 import urllib.request
 import xml.etree.ElementTree as ET
 from pathlib import Path
@@ -16,6 +18,8 @@ CONFIG_TYPES = {"Port", "Path", "Variable", "Label", "Device"}
 REQUIRED = ["Name", "Repository", "Support", "Project", "Overview", "Category", "Icon"]
 SECRET_WORDS = ("SECRET", "PASSWORD", "TOKEN", "API_KEY", "APIKEY")
 PICTURES = ("Icon", "Screenshot", "Photo")
+TEMPORARY = {408, 425, 429, 500, 502, 503, 504}  # HTTP statuses worth another try
+RETRY_DELAYS = (3, 10)  # seconds to wait before the second and the third try
 
 errors: list[str] = []
 
@@ -74,17 +78,39 @@ def check_template(path: Path) -> list[str]:
     return [e.text.strip() for e in root.iter() if e.tag in PICTURES and e.text]
 
 
-def check_url(url: str) -> None:
-    if not url.startswith("https://"):
-        fail(url, "is not https")
-        return
+def try_url(url: str) -> tuple[str, bool]:
+    """Returns what is wrong with the URL ("" if nothing) and whether another try may help."""
     request = urllib.request.Request(url, method="HEAD", headers={"User-Agent": "unraid-ca-validate"})
     try:
         with urllib.request.urlopen(request, timeout=20) as response:
-            if response.status != 200:
-                fail(url, f"answers {response.status}")
+            return ("" if response.status == 200 else f"answers {response.status}"), False
+    except urllib.error.HTTPError as e:
+        return f"cannot be fetched ({e})", e.code in TEMPORARY
     except Exception as e:  # noqa: BLE001 - any failure is a broken picture
-        fail(url, f"cannot be fetched ({e})")
+        return f"cannot be fetched ({e})", isinstance(e, OSError)  # OSError: timeout, reset, DNS
+
+
+def check_urls(urls: list[str]) -> None:
+    pending = []
+    for url in urls:
+        if url.startswith("https://"):
+            pending.append(url)
+        else:
+            fail(url, "is not https")
+    # Retries go in rounds, so that many failing URLs share one wait.
+    for delay in (*RETRY_DELAYS, None):
+        again = []
+        for url in pending:
+            problem, temporary = try_url(url)
+            if temporary and delay is not None:
+                print(f"retrying in {delay} s: {url}: {problem}", file=sys.stderr)
+                again.append(url)
+            elif problem:
+                fail(url, problem)
+        if not again:
+            return
+        time.sleep(delay)
+        pending = again
 
 
 def main() -> int:
@@ -98,8 +124,7 @@ def main() -> int:
         except ET.ParseError as e:
             fail(str(path.relative_to(ROOT)), f"is not well-formed XML ({e})")
     if "--online" in sys.argv:
-        for url in sorted(set(pictures)):
-            check_url(url)
+        check_urls(sorted(set(pictures)))
     for e in errors:
         print(f"error: {e}", file=sys.stderr)
     print(f"{len(templates)} template(s) checked, {len(errors)} error(s)")
