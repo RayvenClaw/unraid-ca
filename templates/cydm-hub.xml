@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The Unraid template of CYD-M Hub. The guide is cydm's wiki/Hub.md; scripts/validate.py checks it. -->
+<Container version="2">
+  <Name>cydm-hub</Name>
+  <Repository>ghcr.io/rayvenclaw/cyd-m-hub:latest</Repository>
+  <Registry>https://github.com/RayvenClaw/cydm/pkgs/container/cyd-m-hub</Registry>
+  <Network>bridge</Network>
+  <Privileged>false</Privileged>
+  <Support>https://github.com/RayvenClaw/cydm/issues</Support>
+  <Project>https://github.com/RayvenClaw/cydm</Project>
+  <ReadMe>https://github.com/RayvenClaw/cydm/blob/main/wiki/Hub.md</ReadMe>
+  <License>GPL-3.0-only</License>
+  <Overview>CYD-M Hub manages all your Cheap Yellow Displays in one place. These small ESP32 boards with a touch screen become panels for your smart home, servers and services with the CYD-M firmware.
+
+See and tap the live screen of every display in the browser, send plugins and their settings to several at once, switch plugins or dim by schedule, and roll out firmware updates one display first. It comes with plugins for Home Assistant, weather, Pi-hole, Proxmox, Sonarr, Radarr, GitHub and more, and you can write your own in Lua.
+
+Needs at least one display with the CYD-M firmware 1.1.0 or newer. On the display, open Settings, "Set hub address", enter your server's address and the port of this container, such as 192.168.1.20:8080, then approve the display in the hub. The displays go on working while the hub is off.
+
+If you set no password, one is made up on the first start. It is in the container's log and in the file "password" in the appdata folder.</Overview>
+  <Category>HomeAutomation: Tools:</Category>
+  <ExtraSearchTerms>cyd cyd-m cheap yellow display esp32 esp32-2432s028 touch screen dashboard panel home assistant lua</ExtraSearchTerms>
+  <WebUI>http://[IP]:[PORT:8080]</WebUI>
+  <Icon>https://raw.githubusercontent.com/RayvenClaw/unraid-ca/main/icons/cydm-hub.png</Icon>
+  <Screenshot>https://raw.githubusercontent.com/RayvenClaw/cydm/main/wiki/images/hub-displays.png</Screenshot>
+  <Screenshot>https://raw.githubusercontent.com/RayvenClaw/cydm/main/wiki/images/hub-display.png</Screenshot>
+  <Screenshot>https://raw.githubusercontent.com/RayvenClaw/cydm/main/wiki/images/hub-plugins.png</Screenshot>
+  <Screenshot>https://raw.githubusercontent.com/RayvenClaw/cydm/main/wiki/images/hub-schedules.png</Screenshot>
+  <!-- 99:100 is Unraid's nobody:users, the owner of the appdata folder Unraid makes; the image's own user could not write there. -->
+  <ExtraParams>--user=99:100 --read-only --cap-drop=ALL --security-opt=no-new-privileges:true</ExtraParams>
+  <Config Name="WebUI Port" Target="8080" Default="8080" Mode="tcp" Description="Port for the web interface (http). The displays connect to it too, so change it before you add them." Type="Port" Display="always" Required="true" Mask="false"/>
+  <Config Name="Appdata" Target="/data" Default="/mnt/user/appdata/cydm-hub" Mode="rw" Description="Displays, plugins and their settings, schedules, firmware and the password. It holds the passwords and tokens you give to plugins, so protect its backups." Type="Path" Display="always" Required="true" Mask="false"/>
+  <Config Name="Password" Target="HUB_PASSWORD" Default="" Mode="" Description="Optional. Password of the web interface. Left empty, one is made up on the first start: see the container's log, or the file password in the appdata folder." Type="Variable" Display="always" Required="false" Mask="true"/>
+</Container>
