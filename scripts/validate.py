@@ -17,6 +17,7 @@ CONFIG_ATTRS = ["Name", "Target", "Default", "Mode", "Description", "Type", "Dis
 CONFIG_TYPES = {"Port", "Path", "Variable", "Label", "Device"}
 REQUIRED = ["Name", "Repository", "Support", "Project", "Overview", "Category", "Icon"]
 SECRET_WORDS = ("SECRET", "PASSWORD", "TOKEN", "API_KEY", "APIKEY")
+OWN_FILES = "https://raw.githubusercontent.com/RayvenClaw/unraid-ca/main/"
 PICTURES = ("Icon", "Screenshot", "Photo")
 TEMPORARY = {408, 425, 429, 500, 502, 503, 504}  # HTTP statuses worth another try
 RETRY_DELAYS = (3, 10)  # seconds to wait before the second and the third try
@@ -93,7 +94,11 @@ def try_url(url: str) -> tuple[str, bool]:
 def check_urls(urls: list[str]) -> None:
     pending = []
     for url in urls:
-        if url.startswith("https://"):
+        if url.startswith(OWN_FILES):
+            # A picture kept here is only online once it is merged, so look for the file itself.
+            if not (ROOT / url.removeprefix(OWN_FILES)).is_file():
+                fail(url, "is not in this repository")
+        elif url.startswith("https://"):
             pending.append(url)
         else:
             fail(url, "is not https")
