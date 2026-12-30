@@ -28,3 +28,7 @@ here.
 ## Before moving here
 
 predatarr's template used to live in the predatarr repository itself. Its history up to 6.1.0 is there.
+
+## License
+
+GPL-3.0-only, see [LICENSE](LICENSE).
